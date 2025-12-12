@@ -11,12 +11,12 @@ from sklearn.neighbors import KNeighborsClassifier
 import matplotlib.pyplot as plt
 
 from xgboost import XGBClassifier
-ROOT = Path("content2")
-FIG_DIR = ROOT / "figures2"
-RES_DIR = ROOT / "results2"
-MODEL_DIR = ROOT / "models2"
+from train_utils import load_dry_bean_dataframe, get_dry_bean_feature_columns
 
-for d in (FIG_DIR, RES_DIR, MODEL_DIR):
+FIG_DIR = Path("figures2")
+RES_DIR = Path("results2")
+
+for d in (FIG_DIR, RES_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
 def make_preprocessor():
@@ -224,5 +224,5 @@ def experiments(dataset_path="datasets/dry_bean/Dry_Bean_Dataset.xlsx", test_siz
     return all_records, bests_df
 
 if __name__ == "__main__":
-    all_records, bests = experiments(dataset_path="/content/Dry_Bean_Dataset.xlsx")
+    all_records, bests = experiments(dataset_path="datasets/dry+bean+dataset/DryBeanDataset/Dry_Bean_Dataset.xlsx")
     print(bests)

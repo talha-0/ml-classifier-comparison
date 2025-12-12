@@ -7,6 +7,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.metrics import accuracy_score, roc_auc_score, f1_score, confusion_matrix
 from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.neural_network import MLPClassifier
 import matplotlib.pyplot as plt
@@ -14,9 +15,8 @@ from train_utils import load_bank_marketing_dataframe, get_feature_column_lists
 
 FIG_DIR = Path("figures1")
 RES_DIR = Path("results1")
-MODEL_DIR = Path("models1")
 
-for d in (FIG_DIR, RES_DIR, MODEL_DIR):
+for d in (FIG_DIR, RES_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
 def make_preprocessor(num_cols, cat_cols):
@@ -32,7 +32,7 @@ def make_preprocessor(num_cols, cat_cols):
 
 def evaluate_pipeline(pipe, X_train, y_train, X_test, y_test, cv):
     """
-    Cross-validate the pipeline (accuracy, weighted F1, unweighted/macro F1, ROC-AUC) on training data,
+    Cross-validate the pipeline on training data,
     fit on full training set, and return train/val means plus test metrics and confusion matrix.
     """
     cv_res = cross_validate(pipe, X_train, y_train, cv=cv, scoring=["accuracy", "f1_weighted", "f1_macro", "roc_auc"], return_train_score=True, n_jobs=-1)
@@ -74,8 +74,8 @@ def evaluate_pipeline(pipe, X_train, y_train, X_test, y_test, cv):
 def run_hp_loop(name, X_train, y_train, X_test, y_test, cv, preproc, param_name, param_values, estimator_constructor):
     """
     For each value in param_values build an estimator with estimator_constructor(value),
-    evaluate via cross-validation, create a hyperparameter curve plot for train/val weighted F1,
-    pick best value by validation weighted F1, fit on full train and return per-value records and best-summary.
+    evaluate via cross-validation, create a hyperparameter curve plot for train/val F1,
+    pick best value by validation F1, fit on full train and return per-value records and best-summary.
     """
     records = []
     train_scores = []
@@ -121,10 +121,10 @@ def plot_confusion(cm, title, out_path):
     plt.savefig(out_path)
     plt.close()
 
-def experiments(dataset_path="content/bank-full.csv", test_size=0.2, random_state=42):
+def experiments(dataset_path="datasets/bank+marketing/bank/bank-full.csv", test_size=0.2, random_state=42):
     """
-    Run simple experiments for Logistic Regression, Random Forest, and MLP.
-    Focus on weighted F1 while also reporting unweighted (macro) F1, accuracy and ROC-AUC.
+    Run experiments for Logistic Regression, Random Forest, MLP, and Decision Tree.
+    Focus on F1, accuracy and ROC-AUC.
     Save hyperparameter curves, class distribution, and confusion matrices for best models.
     """
     df = load_bank_marketing_dataframe(dataset_path)
@@ -148,14 +148,14 @@ def experiments(dataset_path="content/bank-full.csv", test_size=0.2, random_stat
 
     lr_values = [0.001, 0.01, 0.1, 1.0, 10.0, 100, 1000]
     def lr_ctor(v):
-        return LogisticRegression(solver="liblinear", penalty="l2", C=float(v), max_iter=200, class_weight="balanced")
+        return LogisticRegression(solver="liblinear", l1_ratio=0, C=float(v), max_iter=100)
     df_lr, best_lr = run_hp_loop("LogisticRegression", X_train, y_train, X_test, y_test, cv, preproc, "C", lr_values, lr_ctor)
     all_dfs.append(df_lr); bests.append(best_lr)
     plot_confusion(best_lr["confusion_matrix"], "LogReg Confusion Matrix", FIG_DIR / "LogReg_confusion_matrix.png")
 
     rf_values = [1, 2, 4, 6, 10, 20, 40, 60, 80, 100]
     def rf_ctor(v):
-        return RandomForestClassifier(n_estimators=30, max_depth=int(v), min_samples_leaf=2, class_weight="balanced")
+        return RandomForestClassifier(n_estimators=30, max_depth=int(v), min_samples_leaf=2)
     df_rf, best_rf = run_hp_loop("RandomForest", X_train, y_train, X_test, y_test, cv, preproc, "max_depth", rf_values, rf_ctor)
     all_dfs.append(df_rf); bests.append(best_rf)
     plot_confusion(best_rf["confusion_matrix"], "RF Confusion Matrix", FIG_DIR / "RF_confusion_matrix.png")
@@ -166,6 +166,13 @@ def experiments(dataset_path="content/bank-full.csv", test_size=0.2, random_stat
     df_mlp, best_mlp = run_hp_loop("MLP", X_train, y_train, X_test, y_test, cv, preproc, "hidden_layer_sizes", mlp_values, mlp_ctor)
     all_dfs.append(df_mlp); bests.append(best_mlp)
     plot_confusion(best_mlp["confusion_matrix"], "MLP Confusion Matrix", FIG_DIR / "MLP_confusion_matrix.png")
+
+    dt_values = [1, 3, 5, 7, 10, 15, 20, None]
+    def dt_ctor(v):
+        return DecisionTreeClassifier(max_depth=v, criterion="entropy", random_state=random_state)
+    df_dt, best_dt = run_hp_loop("DecisionTree", X_train, y_train, X_test, y_test, cv, preproc, "max_depth", dt_values, dt_ctor)
+    all_dfs.append(df_dt); bests.append(best_dt)
+    plot_confusion(best_dt["confusion_matrix"], "DT Confusion Matrix", FIG_DIR / "DT_confusion_matrix.png")
 
     all_records = pd.concat(all_dfs, ignore_index=True)
     all_records.to_csv(RES_DIR / "all_hp_records.csv", index=False)
