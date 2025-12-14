@@ -9,11 +9,6 @@ from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.model_selection import train_test_split
 
-try:
-    from xgboost import XGBClassifier
-except Exception:
-    XGBClassifier = None
-
 FIG_DIR1 = Path("figures1")
 FIG_DIR2 = Path("figures2")
 RES_DIR1 = Path("results1")
