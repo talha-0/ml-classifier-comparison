@@ -39,7 +39,7 @@ python src/experiment_bank.py
 
 Dry Bean Dataset (Dataset 2)
 ```python
-src/experiment_drybean.py
+python src/experiment_drybean.py
 ```
 
 ## 3. Generating Additional Figures
@@ -51,6 +51,7 @@ accuracy vs F1 trade-off plots
 Run:
 
 ```python 
-src/metric_comparison.py
+python src/metric_comparison.py
 ```
+
 
