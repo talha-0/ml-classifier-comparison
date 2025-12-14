@@ -28,7 +28,7 @@ Activate the environment:
 conda activate ml-env
 ```
 
-2. Running the Experiments
+## 2. Running the Experiments
 
 All code is designed to be run from the project root, not inside src/.
 
@@ -42,7 +42,7 @@ Dry Bean Dataset (Dataset 2)
 src/experiment_drybean.py
 ```
 
-3. Generating Additional Figures
+## 3. Generating Additional Figures
 
 Once the main experiments have been run, you can reuse the output CSVs to generate:
 
@@ -53,3 +53,4 @@ Run:
 ```python 
 src/metric_comparison.py
 ```
+
