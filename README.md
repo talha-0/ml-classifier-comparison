@@ -1,5 +1,7 @@
 # Comparing ML classifiers on bank marketing and dry bean data
 
+Project page (video, charts and results): https://talha-0.github.io/ml-classifier-comparison/
+
 Solo course project for my machine learning course at Hofstra University (CSC 272). I trained and tuned seven model types on two public datasets and compared them on a held-out test set.
 
 The main lesson was about accuracy. On the bank data every model scored about 90%, but a model that always answers "no" scores 88%, because only about 12% of customers sign up. The models differed a lot in how many real sign-ups they found.
