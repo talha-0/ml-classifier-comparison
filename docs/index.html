@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparing ML classifiers on bank marketing and dry bean data</title>
+<meta name="description" content="Four models all scored about 90% accuracy on the bank data, but they found between 34.9% and 47.6% of the real sign-ups.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<meta property="og:title" content="Comparing ML classifiers on bank marketing and dry bean data">
+<meta property="og:description" content="Four models all scored about 90% accuracy on the bank data, but they found between 34.9% and 47.6% of the real sign-ups.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://talha-0.github.io/ml-classifier-comparison/">
+<meta property="og:image" content="https://talha-0.github.io/ml-classifier-comparison/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bar charts of accuracy and share of sign-ups found for each model">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<main>
+<h1>Comparing ML classifiers on bank marketing and dry bean data</h1>
+<p>I trained and tuned seven model types on two public datasets and compared them on a held-out test set. The main lesson was about accuracy. On the bank data every model scored about 90%, but a model that always answers "no" scores 88%, because only about 12% of customers sign up. The models differed a lot in how many real sign-ups they found.</p>
+<p class="credit">This was a solo course project for my machine learning course at Hofstra University (CSC 272). The four programming assignments from the same course have <a href="https://talha-0.github.io/ml-from-scratch/">their own page</a>.</p>
+<figure>
+<video controls playsinline preload="metadata" width="1080" height="1350" poster="media/bank_accuracy_vs_signups_poster.png" aria-label="Video of bar charts comparing accuracy and sign-ups found">
+<source src="media/bank_accuracy_vs_signups.mp4" type="video/mp4">
+</video>
+<figcaption>Accuracy first, then the share of real sign-ups each model found, on the same test set.</figcaption>
+</figure>
+<h2>Bank Marketing</h2>
+<p>The question is whether a customer will sign up for a term deposit. There are 45,211 customers. The test set has 9,043 of them, and 1,058 signed up.</p>
+<div class="table"><table>
+<tr><th>Model</th><th class="n">Test accuracy</th><th class="n">Sign-ups found (recall)</th></tr>
+<tr><td>Always "no"</td><td class="n">88.3%</td><td class="n">0%</td></tr>
+<tr><td>Logistic regression</td><td class="n">90.1%</td><td class="n">34.9%</td></tr>
+<tr><td>Random forest</td><td class="n">90.5%</td><td class="n">38.3%</td></tr>
+<tr><td>Decision tree</td><td class="n">89.9%</td><td class="n">40.7%</td></tr>
+<tr><td>Neural network (MLP)</td><td class="n">90.4%</td><td class="n">47.6%</td></tr>
+</table></div>
+<figure>
+<img src="media/accuracy_vs_signups_found.png" width="1540" height="644" alt="Two bar charts: accuracy is almost the same for all models, the share of sign-ups found is not" loading="lazy">
+<figcaption>Accuracy is almost the same for every model. The share of sign-ups found is not.</figcaption>
+</figure>
+<h2>Dry Bean</h2>
+<p>This one has 13,611 beans in 7 classes. XGBoost did best, with 92.8% test accuracy.</p>
+<div class="table"><table>
+<tr><th>Model</th><th class="n">Macro F1 on the test set</th></tr>
+<tr><td>XGBoost</td><td class="n">0.940</td></tr>
+<tr><td>SVM (RBF kernel)</td><td class="n">0.936</td></tr>
+<tr><td>KNN</td><td class="n">0.931</td></tr>
+<tr><td>Random forest</td><td class="n">0.927</td></tr>
+</table></div>
+<figure class="small">
+<img src="media/XGB_confusion_matrix_drybean.png" width="600" height="500" alt="Confusion matrix for XGBoost on the seven bean classes" loading="lazy">
+<figcaption>XGBoost on the bean test set. The most common mix-up is between Sira and Dermason.</figcaption>
+</figure>
+<h2>Why it matters outside class</h2>
+<p>The same problem shows up wherever the thing you care about is rare, such as fraud detection or medical screening. If 1 in 500 transactions is fraud, a model that never flags anything is 99.8% accurate and catches nothing. So I compare models on recall, F1 and the confusion matrix, not accuracy alone.</p>
+<h2>How to reproduce</h2>
+<p>Both datasets are in the repo. From the project root:</p>
+<pre>conda env create -f env.yml
+conda activate ml-env
+python src/experiments_dataset1.py
+python src/experiments_dataset2.py
+python src/metric_comparison.py</pre>
+<p>The <a href="https://github.com/talha-0/ml-classifier-comparison#running-it">README</a> says what each script does.</p>
+<ul>
+<li>Code: <a href="https://github.com/talha-0/ml-classifier-comparison">github.com/talha-0/ml-classifier-comparison</a></li>
+<li>Data: <a href="https://archive.ics.uci.edu/dataset/222/bank+marketing">Bank Marketing</a> and <a href="https://archive.ics.uci.edu/dataset/602/dry+bean+dataset">Dry Bean</a>, from the UCI Machine Learning Repository</li>
+</ul>
+<h2>Limits</h2>
+<ul>
+<li>Even the best model on the bank data found 47.6% of the sign-ups, so it missed more than half of them.</li>
+<li>Each dataset has one held-out test set, so small gaps between models should not be read as a firm ranking.</li>
+</ul>
+<footer>Talha Khan, Hofstra University. <a href="https://github.com/talha-0/ml-classifier-comparison">Code on GitHub</a></footer>
+</main>
+</body>
+</html>
